@@ -2,6 +2,9 @@
 // A header (.hpp) only DECLARES things: it tells other files "this function exists".
 // The bodies live in src/app.cpp. Both main.cpp and the tests include this header.
 #include <drogon/drogon.h>
+#include <pqxx/pqxx>
+
+#include <memory>
 
 namespace zero2prod {
 
@@ -18,6 +21,6 @@ void healthCheck(const drogon::HttpRequestPtr &request, Callback &&callback);
 
 // Registers every HTTP route (a URL path such as "/health_check" plus the code that
 // answers it) with Drogon's single global application object, drogon::app().
-void registerRoutes();
+void registerRoutes(std::shared_ptr<pqxx::connection> db);
 
-}  // namespace zero2pro
+}  // namespace zero2prod

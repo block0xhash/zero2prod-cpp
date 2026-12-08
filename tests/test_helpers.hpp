@@ -4,6 +4,9 @@
 #include "zero2prod/app.hpp"
 
 #include <chrono>
+#include <cstdlib>
+#include <memory>
+#include <pqxx/pqxx>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -17,6 +20,12 @@ inline trantor::EventLoopThread &clientLoopThread() {
     static bool started = [] { loopThread.run(); return true; }();
     (void)started;
     return loopThread;
+}
+
+inline std::string databaseUrl() {
+    const char *url = std::getenv("DATABASE_URL");  // the tests read the same variable as the server
+    if (!url) throw std::runtime_error("DATABASE_URL must be set to run the tests");
+    return url;
 }
 
 inline drogon::HttpClientPtr newClient(const std::string &baseUrl) {
@@ -40,8 +49,9 @@ public:
 
 private:
     TestApp() {
-        server_ = std::thread([] {
-            zero2prod::registerRoutes();
+        auto db = std::make_shared<pqxx::connection>(databaseUrl());  // one connection for the app
+        server_ = std::thread([db] {                                  // [db]: the lambda keeps a copy
+            zero2prod::registerRoutes(db);
             drogon::app().addListener("127.0.0.1", 8001);
             drogon::app().run();
         });

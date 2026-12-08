@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>zero2prod-cpp — Project Overview &amp; Setup</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --text: #e6e8ee;
+    --muted: #9aa3b2;
+    --accent: #5fb3ff;
+    --accent2: #7ee0a7;
+    --warn: #ffb86b;
+    --code-bg: #0b0d12;
+    --border: #262b36;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 2.5rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #141824, #0f1117);
+  }
+  header h1 { margin: 0 0 .25rem; font-size: 1.9rem; }
+  header p.sub { color: var(--muted); margin: 0; }
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(15,17,23,.95);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--border);
+    padding: .6rem 2rem;
+    display: flex; gap: 1.2rem; flex-wrap: wrap;
+    font-size: .9rem;
+  }
+  nav a { color: var(--accent); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  main { max-width: 980px; margin: 0 auto; padding: 1.5rem 2rem 4rem; }
+  section { margin: 2.5rem 0; }
+  h2 {
+    font-size: 1.4rem; border-left: 4px solid var(--accent);
+    padding-left: .6rem; margin-bottom: .6rem;
+  }
+  h3 { color: var(--accent2); margin-top: 1.5rem; }
+  p { color: var(--text); }
+  .muted { color: var(--muted); }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem 1.25rem; margin: 1rem 0;
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap: .9rem;
+  }
+  .status { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+  .dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--accent2); flex: none; }
+  .dot.warn { background: var(--warn); }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    font-size: .85rem;
+  }
+  code.inline {
+    background: var(--code-bg); border: 1px solid var(--border);
+    padding: .1rem .35rem; border-radius: 5px; color: var(--accent2);
+  }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: .9rem 1rem; overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; margin: .75rem 0; }
+  th, td {
+    text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--border);
+    font-size: .92rem; vertical-align: top;
+  }
+  th { color: var(--muted); font-weight: 600; }
+  .tag {
+    display: inline-block; font-size: .72rem; font-weight: 700;
+    padding: .1rem .5rem; border-radius: 999px; margin-left: .4rem;
+  }
+  .tag.done { background: rgba(126,224,167,.15); color: var(--accent2); }
+  .tag.next { background: rgba(255,184,107,.15); color: var(--warn); }
+  .filepath { color: var(--accent); }
+  footer { color: var(--muted); text-align: center; padding: 2rem; font-size: .85rem; }
+  ul.checklist { list-style: none; padding-left: 0; }
+  ul.checklist li { padding: .25rem 0; }
+  ul.checklist li::before { content: "✅ "; }
+  ul.checklist li.todo::before { content: "⬜ "; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>zero2prod-cpp</h1>
+  <p class="sub">A C++ port of <em>Zero To Production</em> (newsletter API, Drogon + libpqxx + PostgreSQL) — progress &amp; reference dashboard</p>
+</header>
+
+<nav>
+  <a href="#status">Status</a>
+  <a href="#postgres">PostgreSQL setup</a>
+  <a href="#project-structure">Project structure</a>
+  <a href="#headers-vs-cpp">Headers vs .cpp (why C++ does this)</a>
+  <a href="#key-files">Key files explained</a>
+  <a href="#database">Database &amp; migrations</a>
+  <a href="#commands">Commands cheat-sheet</a>
+  <a href="#concepts">Real-world C++ concepts used</a>
+</nav>
+
+<main>
+
+<section id="status">
+  <h2>Where things stand</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="status"><span class="dot"></span> PostgreSQL 18 installed &amp; running</div>
+      <p class="muted">WSL Ubuntu, systemd-managed, auto-starts on new terminals.</p>
+    </div>
+    <div class="card">
+      <div class="status"><span class="dot"></span> Database + migration applied</div>
+      <p class="muted"><code class="inline">newsletter</code> DB, <code class="inline">subscriptions</code> table.</p>
+    </div>
+    <div class="card">
+      <div class="status"><span class="dot"></span> Project builds cleanly</div>
+      <p class="muted">libpqxx wired through vcpkg + CMake.</p>
+    </div>
+    <div class="card">
+      <div class="status"><span class="dot"></span> Chapter 3 checkpoint reached</div>
+      <p class="muted">5/5 tests passing, server answers both routes.</p>
+    </div>
+  </div>
+
+  <h3>Checklist (book chapters)</h3>
+  <ul class="checklist">
+    <li>3.1–3.6 — Drogon server, <code class="inline">/health_check</code>, first test, watch script</li>
+    <li>3.7 — PostgreSQL installed, database + first migration (<code class="inline">subscriptions</code> table)</li>
+    <li>3.8 — <code class="inline">registerRoutes</code> takes a database connection; tests written first and watched fail (404)</li>
+    <li>3.9 — <code class="inline">POST /subscriptions</code> handler implemented; all 5 tests green</li>
+    <li class="todo">Chapter 4 — Telemetry (spdlog, request IDs)</li>
+    <li class="todo">Chapter 5 — Configuration (yaml-cpp), Docker, CI, deploy</li>
+    <li class="todo">Chapter 6 — Connection pool (current design uses <strong>one shared connection</strong>, not thread-safe)</li>
+  </ul>
+</section>
+
+<section id="postgres">
+  <h2>What we installed for PostgreSQL</h2>
+  <div class="card">
+    <table>
+      <tr><th>Package</th><td><code class="inline">postgresql</code>, <code class="inline">postgresql-contrib</code>, <code class="inline">libpq-dev</code> (apt, Ubuntu 26.04 / WSL)</td></tr>
+      <tr><th>Server version</th><td>PostgreSQL 18, cluster <code class="inline">18/main</code>, port <code class="inline">5432</code></td></tr>
+      <tr><th>Superuser</th><td><code class="inline">postgres</code> / password <code class="inline">password</code></td></tr>
+      <tr><th>Database</th><td><code class="inline">newsletter</code></td></tr>
+      <tr><th>Connection string</th><td><code class="inline">postgresql://postgres:password@127.0.0.1/newsletter</code></td></tr>
+    </table>
+  </div>
+
+  <h3>Why it needs manual starting on WSL</h3>
+  <p>WSL does not run background services automatically like a normal Linux boot does (no init
+  process managing daemons by default), so the Postgres service has to be started explicitly
+  every session. We handled this two ways:</p>
+  <ul>
+    <li><strong>Narrow sudoers rule</strong> — <code class="inline">/etc/sudoers.d/91-postgres-start</code>
+      grants your user passwordless <code class="inline">sudo service postgresql start</code> /
+      <code class="inline">status</code> only (not full sudo — a deliberately tiny permission).</li>
+    <li><strong>~/.bashrc hook</strong> — every new WSL terminal silently runs
+      <code class="inline">sudo service postgresql start</code> so Postgres is always up before
+      you start working.</li>
+  </ul>
+  <pre>sudo service postgresql status      # check it's online
+sudo service postgresql start       # start it if needed (now passwordless)</pre>
+</section>
+
+<section id="project-structure">
+  <h2>Project structure</h2>
+  <pre>zero2prod-cpp/
+├── CMakeLists.txt            # top-level build: finds Drogon, libpqxx, GTest
+├── CMakePresets.json         # "default" preset: Ninja + vcpkg toolchain
+├── vcpkg.json                # dependency manifest (drogon, gtest, libpqxx)
+├── include/zero2prod/        # PUBLIC headers (declarations only)
+│   ├── app.hpp
+│   └── subscriptions.hpp
+├── src/                      # implementation (.cpp) + its own CMakeLists.txt
+│   ├── CMakeLists.txt
+│   ├── main.cpp               # entry point: reads DATABASE_URL, starts server
+│   ├── app.cpp                 # wires /health_check + subscription routes
+│   └── subscriptions.cpp       # POST /subscriptions handler (SQL insert)
+├── tests/                    # GoogleTest suite, its own CMakeLists.txt
+│   ├── test_helpers.hpp       # spins up a REAL server + DB conn for tests
+│   ├── health_check_test.cpp
+│   └── subscriptions_test.cpp
+├── migrations/
+│   └── 0001_create_subscriptions_table.sql
+├── scripts/
+│   └── migrate.sh             # applies every migrations/*.sql in order
+└── watch.sh                   # entr-based auto build+test on file save
+</pre>
+</section>
+
+<section id="headers-vs-cpp">
+  <h2>Why C++ splits ".hpp" and ".cpp" (if you're coming from Python/JS)</h2>
+  <p>Unlike Python or TypeScript, C++ compiles each <code class="inline">.cpp</code> file
+  <em>separately</em> into an object file, then a linker stitches them together. A
+  <code class="inline">.cpp</code> file only knows about a function in another file if it has
+  seen a <strong>declaration</strong> for it first — that's what a header (<code class="inline">.hpp</code>)
+  is: a promise of "this function/class exists, here is its shape," with the real body living in
+  exactly one <code class="inline">.cpp</code> file.</p>
+  <div class="grid">
+    <div class="card">
+      <h3 style="margin-top:0">Header (.hpp)</h3>
+      <p class="muted">Declares the <em>interface</em>: function signatures, types, class shapes.
+      Included (<code class="inline">#include</code>) by every file that needs to <em>call</em> that
+      code — tests, <code class="inline">main.cpp</code>, other modules.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Source (.cpp)</h3>
+      <p class="muted">Defines the <em>implementation</em> — the actual function body. Compiled
+      once into an object file (<code class="inline">.o</code>), then linked.</p>
+    </div>
+  </div>
+  <p>This is also why forgetting a file in <code class="inline">CMakeLists.txt</code> gives a
+  cryptic <code class="inline">undefined reference</code> error at <em>link</em> time, not a normal
+  "function not found" at compile time: the compiler was happy (it saw the header's promise), but
+  the linker never found anyone keeping that promise.</p>
+</section>
+
+<section id="key-files">
+  <h2>Key files, explained</h2>
+
+  <h3><span class="filepath">include/zero2prod/app.hpp</span></h3>
+  <pre>void registerRoutes(std::shared_ptr&lt;pqxx::connection&gt; db);</pre>
+  <p>Declares the one function that wires up every HTTP route. It takes a
+  <code class="inline">shared_ptr</code> to a database connection — a reference-counted smart
+  pointer, so the connection stays alive exactly as long as something (the route handlers) is
+  still using it, with no manual <code class="inline">delete</code>.</p>
+
+  <h3><span class="filepath">src/app.cpp</span></h3>
+  <pre>void registerRoutes(std::shared_ptr&lt;pqxx::connection&gt; db) {
+    drogon::app().registerHandler("/health_check", &amp;healthCheck, {drogon::Get});
+    registerSubscriptionRoutes(std::move(db));
+}</pre>
+  <p>Registers <code class="inline">/health_check</code> (no DB needed) and hands the DB
+  connection off to the subscriptions module. <code class="inline">std::move(db)</code> transfers
+  ownership of the pointer instead of bumping its refcount twice.</p>
+
+  <h3><span class="filepath">include/zero2prod/subscriptions.hpp</span> &amp;
+      <span class="filepath">src/subscriptions.cpp</span></h3>
+  <p>The actual business logic: <code class="inline">POST /subscriptions</code> reads
+  <code class="inline">email</code>/<code class="inline">name</code> from the JSON body, inserts a
+  row inside a transaction, and maps outcomes to HTTP codes:</p>
+  <table>
+    <tr><th>Condition</th><th>Response</th></tr>
+    <tr><td>Missing <code class="inline">email</code> or <code class="inline">name</code></td><td><code class="inline">400 Bad Request</code></td></tr>
+    <tr><td>Insert succeeds</td><td><code class="inline">200 OK</code></td></tr>
+    <tr><td>Email already exists (<code class="inline">UNIQUE</code> violation)</td><td><code class="inline">409 Conflict</code></td></tr>
+    <tr><td>Any other DB error</td><td><code class="inline">500 Internal Server Error</code> (and logged)</td></tr>
+  </table>
+  <p>The SQL uses <code class="inline">pqxx::params{...}</code> (parameterised query,
+  <code class="inline">$1, $2</code> placeholders) instead of string-concatenating the values in —
+  this is what prevents SQL injection by construction.</p>
+
+  <h3><span class="filepath">src/main.cpp</span></h3>
+  <pre>const char *url = std::getenv("DATABASE_URL");
+if (!url) { std::cerr &lt;&lt; "DATABASE_URL is not set\n"; return 1; }
+auto db = std::make_shared&lt;pqxx::connection&gt;(url);
+zero2prod::registerRoutes(db);
+drogon::app().addListener("0.0.0.0", 8000);
+drogon::app().run();</pre>
+  <p>The real entry point. It fails fast and loudly if <code class="inline">DATABASE_URL</code> is
+  missing or the connection string is wrong, rather than starting a server that would crash on the
+  first request.</p>
+
+  <h3><span class="filepath">tests/test_helpers.hpp</span></h3>
+  <p>Starts a <strong>real</strong> Drogon server on a background thread (port 8001) plus a real
+  Postgres connection, once per test binary run (a C++ <em>Meyers singleton</em> via
+  <code class="inline">static TestApp&amp;</code>). Every test then talks to it over real HTTP — no
+  mocks — which is why <code class="inline">DATABASE_URL</code> must be set before running tests.</p>
+
+  <h3><span class="filepath">tests/subscriptions_test.cpp</span></h3>
+  <p>4 tests, each starting by truncating the table so the suite is repeatable: valid data → 200,
+  missing fields → 400, row actually lands in Postgres with the right columns, duplicate email →
+  409.</p>
+</section>
+
+<section id="database">
+  <h2>Database &amp; migrations</h2>
+  <h3><span class="filepath">migrations/0001_create_subscriptions_table.sql</span></h3>
+  <pre>CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+CREATE TABLE subscriptions (
+    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    email         TEXT NOT NULL UNIQUE,
+    name          TEXT NOT NULL,
+    subscribed_at timestamptz NOT NULL DEFAULT now(),
+    status        TEXT NOT NULL DEFAULT 'pending_confirmation'
+);</pre>
+  <p><code class="inline">status</code> always starts as <code class="inline">pending_confirmation</code>,
+  never <code class="inline">confirmed</code> — a deliberate design choice (double opt-in, from
+  Chapter 2) so a freshly-inserted row can never be mistaken for a verified subscriber.</p>
+
+  <h3><span class="filepath">scripts/migrate.sh</span></h3>
+  <pre>#!/usr/bin/env bash
+set -euo pipefail
+: "${DATABASE_URL:?set DATABASE_URL first}"
+for f in $(ls migrations/*.sql | sort); do
+  echo "applying $f"
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
+done</pre>
+  <p>Deliberately simple: plain numbered SQL files, applied in order, no down-migrations, no
+  tool-specific magic. Re-running it is <strong>not idempotent yet</strong> — running it twice
+  fails with <code class="inline">relation "subscriptions" already exists</code> (fixed in a later
+  chapter).</p>
+</section>
+
+<section id="commands">
+  <h2>Commands cheat-sheet</h2>
+
+  <h3>One-time / after a terminal restart</h3>
+  <pre>sudo service postgresql start          # Postgres (also auto-runs via ~/.bashrc)
+echo $DATABASE_URL                     # sanity check — should print the connection string</pre>
+
+  <h3>Configure (after editing vcpkg.json / CMakeLists.txt)</h3>
+  <pre>cmake --preset default</pre>
+
+  <h3>Build</h3>
+  <pre>cmake --build build</pre>
+
+  <h3>Run the tests</h3>
+  <pre>ctest --test-dir build --output-on-failure
+# or, more verbose output:
+./build/tests/zero2prod_tests</pre>
+
+  <h3>Run the real server</h3>
+  <pre>./build/src/zero2prod &amp;
+curl --noproxy '*' http://127.0.0.1:8000/health_check
+curl --noproxy '*' -H 'Content-Type: application/json' \
+     -d '{"email":"ursula@example.com","name":"Ursula Le Guin"}' \
+     http://127.0.0.1:8000/subscriptions
+kill %1</pre>
+  <p class="muted">⚠️ Your WSL has a corporate proxy
+  (<code class="inline">http_proxy=http://proxy.shoprite.co.za:8080</code>) that intercepts
+  <code class="inline">curl</code> even for <code class="inline">127.0.0.1</code>. Always use
+  <code class="inline">--noproxy '*'</code> when hitting your local server, or you'll get a
+  confusing proxy error page instead of a real response.</p>
+
+  <h3>Apply a new migration</h3>
+  <pre>./scripts/migrate.sh</pre>
+
+  <h3>Watch mode (auto rebuild + retest on save)</h3>
+  <pre>./watch.sh</pre>
+</section>
+
+<section id="concepts">
+  <h2>Real-world C++ system concepts you're using here</h2>
+  <div class="grid">
+    <div class="card">
+      <h3 style="margin-top:0">Dependency management via vcpkg</h3>
+      <p class="muted"><code class="inline">vcpkg.json</code> is like <code class="inline">package.json</code>
+      / <code class="inline">requirements.txt</code>: it lists dependencies (Drogon, libpqxx,
+      GTest). CMake's <code class="inline">find_package(... CONFIG REQUIRED)</code> then locates
+      the compiled library and exposes an "imported target" like
+      <code class="inline">libpqxx::pqxx</code> that you link against.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">RAII &amp; transactions</h3>
+      <p class="muted"><code class="inline">pqxx::work txn(*db);</code> opens a transaction that
+      auto-rolls-back if an exception is thrown before <code class="inline">txn.commit()</code> —
+      the destructor does the cleanup. No explicit <code class="inline">try/finally</code> needed.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Callback-style async handlers</h3>
+      <p class="muted">Drogon hands each handler a <code class="inline">callback</code> function
+      instead of expecting a return value, so a handler can start slow work (a DB query) and
+      answer later without blocking a server thread.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Shared ownership via <code class="inline">shared_ptr</code></h3>
+      <p class="muted">The single Postgres connection is captured by every route's lambda as a
+      <code class="inline">shared_ptr</code> — a well-known, deliberate flaw for this stage of the
+      book: it works for sequential test requests but is <strong>not thread-safe</strong> under
+      real concurrent load. Chapter 6 replaces it with a connection pool.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">SQL injection defence</h3>
+      <p class="muted"><code class="inline">pqxx::params{...}</code> sends values separately from
+      the SQL text (parameterised queries) instead of string concatenation — the same principle
+      as parameterised queries in any language/ORM.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Tests against a real server, not mocks</h3>
+      <p class="muted">The test suite boots an actual Drogon server + Postgres connection and
+      fires real HTTP requests at it. This catches integration bugs that a pure unit test with
+      mocks would miss, at the cost of needing a running database to test at all.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  zero2prod-cpp — following <em>Zero To Production In Cpp</em> · generated as a progress snapshot, not kept in sync automatically.
+</footer>
+
+</body>
+</html>

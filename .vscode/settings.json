@@ -1,3 +1,4 @@
 {
-  "cmake.sourceDirectory": "/wsl.localhost/Ubuntu/home/bothwell/zero2prod-cpp/src"
+  "cmake.sourceDirectory": "/wsl.localhost/Ubuntu/home/bothwell/zero2prod-cpp/src",
+  "C_Cpp.default.compilerPath": ""
 }
